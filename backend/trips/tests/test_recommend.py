@@ -58,3 +58,40 @@ def test_explain_names_deciding_criterion():
     best, other = summary("B", s=0), summary("A", s=42)
     assert explain(best, other) == "0 Severe miles vs 42 on Route A."
     assert "faster" in explain(summary("A", hours=9), summary("B", hours=10))
+
+
+def test_total_miles_sums_every_level():
+    assert summary("A", s=10, h=20, m=30, low=40).total_miles == 100
+
+
+def test_weighted_summary_of_nothing_is_zero_risk():
+    miles, avg = weighted_summary([])
+    assert avg == 0.0
+    assert sum(miles.values()) == 0.0
+
+
+def test_explain_covers_every_criterion():
+    assert explain(summary("B"), summary("A", n=12)) == (
+        "Avoids 12 mi of No-Travel conditions on Route A."
+    )
+    assert explain(summary("B", s=5, h=3), summary("A", s=5, h=40)) == (
+        "3 High-risk miles vs 40 on Route A."
+    )
+    assert explain(summary("B", m=20), summary("A", m=200)) == (
+        "Same Severe/High exposure as Route A but lower average risk (0.04 vs 0.29)."
+    )
+
+
+def test_explain_formats_time_savings():
+    assert explain(summary("B", hours=10), summary("A", hours=10.8)) == (
+        "Comparable weather risk to Route A and 48 min faster."
+    )
+    assert explain(summary("B", hours=10), summary("A", hours=12.25)) == (
+        "Comparable weather risk to Route A and 2h 15m faster."
+    )
+
+
+def test_identical_routes_tie_and_keep_their_order():
+    a, b = summary("A"), summary("B")
+    assert ids([a, b]) == ["A", "B"]
+    assert explain(a, b) == "Equivalent to Route B on every criterion."

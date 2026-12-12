@@ -19,3 +19,8 @@ frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Test coverage output
+.coverage
+coverage/
+coverage.xml

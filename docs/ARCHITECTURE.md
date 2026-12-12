@@ -178,7 +178,7 @@ backend/
     │   ├── planner.py      orchestrates a plan
     │   ├── heatmap.py      corridor grid + 49 hourly frames
     │   └── geocoding.py    Photon search
-    └── tests/              96 tests (pytest-django)
+    └── tests/              138 tests (pytest-django)
 ```
 
 ```mermaid
@@ -489,24 +489,38 @@ Everything is set through environment variables; see `backend/config/settings.py
 
 ## 11. Testing and CI
 
-**Backend: 96 tests** (`pytest`, `pytest-django`)
+**Backend: 138 tests** (`pytest`, `pytest-django`; about 99% line coverage of `trips/`, measured with `pytest --cov=trips`)
 
 | File | What it pins down |
 |---|---|
 | `test_risk.py` | Every band edge for wind, rain and snow; both load rules, including "over" being strict; the worst factor winning and every tied factor being named; and `floor(risk_index) == level` across a dense input grid |
 | `test_hos.py` | Elapsed time for trips of various lengths, elapsed time never decreasing, break and rest placement, no stop at the destination, HOS off |
-| `test_recommend.py` | Owned-mile summaries; each ranking criterion deciding in turn; No Travel worse than any amount of Severe; sub-mile differences not overriding time; the reason names the deciding criterion |
+| `test_recommend.py` | Owned-mile summaries; each ranking criterion deciding in turn; No Travel worse than any amount of Severe; sub-mile differences not overriding time; the reason sentence for every criterion, including time savings and a full tie |
 | `test_planner.py` | Checkpoint spacing and the short-tail merge; owned miles covering the route exactly; ETAs following segment speeds and HOS; a full plan (providers mocked) recommending a safer route over a faster one |
 | `test_weather.py` | Wind interpolation; the precipitation bucket for the hour being driven through; clamping outside the window; deduplicating snapped points and caching; rejecting trips beyond the forecast horizon |
-| `test_routing.py` | Valhalla parsing (a polyline encoder builds the fixtures); joining legs; distinct "via" labels; filling to three routes with detours; the OSRM fallback and its warning; the no-route error |
+| `test_routing.py` | Valhalla parsing (a polyline encoder builds the fixtures), the gross truck weight it is sent, and splitting via requests into legs; OSRM parsing, the 65 mph cap, the time fallback without annotations and road naming; joining legs; distinct "via" labels; filling to three routes with detours, rejecting slow detours, and the warning when fewer than three exist; the OSRM fallback and its warning; the no-route error |
+| `test_heatmap.py` | Corridor points staying within the corridor and under the point cap; spacing growing in ×1.25 steps; one row per point and 49 hourly frames; `[lon, lat]` output; the load rule applied to the risk layer |
+| `test_geocoding.py` | Place labels (house numbers, no repeated city); skipping nameless results; case-insensitive caching keyed on the limit |
+| `test_http.py` | Network failure, rate limit (429), non-JSON and error bodies becoming `ProviderError`s with the provider's own message; the retry policy |
 | `test_geometry.py` | Haversine and polyline decoding against reference values; interpolation and slicing; simplification; overlap and backtracking; destination-point round trip |
-| `test_api.py` | Health; validated input reaching the planner; validation errors; provider errors mapped to 502/503; geocode and heatmap input checks |
+| `test_api.py` | Health; validated input reaching the planner; validation errors; provider errors mapped to 502/503 and no route to 422 on every endpoint; geocode results; heatmap coordinates converted from `[lon, lat]` |
 
-**Frontend: 9 tests** (`vitest`)
+**Frontend: 114 tests** (`vitest`; component tests use React Testing Library in jsdom)
 
-- **Truck position** (`track.test.ts`): before departure, while driving, during a stop, after arrival.
-- **Deep links** (`url.test.ts`): a round trip, and rejecting incomplete or invalid links.
-- **Heatmap weight** (`style.test.ts`): blending neighbouring hours, clamping at the last hour, band edges landing on the colour-ramp stops.
+| File | What it pins down |
+|---|---|
+| `track.test.ts` | Truck position before departure, while driving, during a stop, after arrival |
+| `url.test.ts` | Deep links: a round trip, and rejecting incomplete or invalid links |
+| `style.test.ts` | Heatmap weight blending neighbouring hours and clamping; band edges on the colour-ramp stops; the GeoJSON built for the heatmap, routes, checkpoints and stops; heat radius scaling |
+| `api.test.ts` | Request URLs and bodies; API errors, DRF field errors flattened to `origin.lat`-style keys, non-JSON bodies and network failures; aborts passed through |
+| `format.test.ts`, `risk.test.ts` | Duration, mile and date formatting; weather codes; risk levels and the heat-layer scales |
+| `TripForm.test.tsx` | The submitted request (UTC departure); blocking and focusing an invalid field; the load limit; load-rule chips, including "over" being strict; slider sync; swap; API field errors; the busy button |
+| `PlaceInput.test.tsx` | Search after two characters and debounced; picking with the keyboard or mouse; Escape; no results; a search failure; clearing on edit; adopting outside values |
+| `Timeline.test.tsx` | Every slider key and its clamping; dragging; play, layer and heatmap toggles; forecast offset, truck status and legend |
+| `RouteCard.test.tsx` | Card label, rank, figures and miles per level; the checkpoint list, HOS stop placement and the selected row |
+| `Panels.test.tsx`, `States.test.tsx` | Recommendation reasons and warnings; risk strip description and widths; checkpoint detail and its navigation; the segmented control's keyboard support; loading, error, empty and legend states |
+
+`App.tsx` and `MapView.tsx` have no automated tests: they need a real browser with WebGL, which jsdom does not provide. A browser end-to-end suite (for example Playwright) would be the next step for them.
 
 **CI** (`.github/workflows/ci.yml`) runs on every push:
 
