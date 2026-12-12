@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import type { TripDraft } from '../lib/draft'
 import { formatNumber } from '../lib/format'
 import type { TripRequest } from '../types'
+import { DepartureField } from './DepartureField'
 import { PlaceInput } from './PlaceInput'
 import { Segmented } from './Segmented'
 
@@ -87,20 +88,12 @@ export function TripForm({ draft, onDraftChange, onSubmit, loading, fieldErrors 
       </div>
 
       <div className="row-2">
-        <div className="field">
-          <label className="field__label" htmlFor="departure">
-            Departure
-          </label>
-          <input
-            id="departure"
-            className="input"
-            type="datetime-local"
-            value={draft.departureLocal}
-            onChange={(e) => set('departureLocal', e.target.value)}
-            aria-invalid={Boolean(show('departure'))}
-            required
-          />
-        </div>
+        <DepartureField
+          id="departure"
+          value={draft.departureLocal}
+          onChange={(v) => set('departureLocal', v)}
+          invalid={Boolean(show('departure'))}
+        />
         <div className="field">
           <label className="field__label" htmlFor="load">
             Load weight (lb)

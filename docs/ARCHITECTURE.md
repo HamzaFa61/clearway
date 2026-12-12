@@ -178,7 +178,7 @@ backend/
     │   ├── planner.py      orchestrates a plan
     │   ├── heatmap.py      corridor grid + 49 hourly frames
     │   └── geocoding.py    Photon search
-    └── tests/              138 tests (pytest-django)
+    └── tests/              139 tests (pytest-django)
 ```
 
 ```mermaid
@@ -340,6 +340,7 @@ All endpoints are under `/api`. Validation errors (400) use DRF's standard shape
 | `departure` | Must carry a time zone. No more than 1 hour in the past, no more than 10 days ahead. |
 | `load_lbs` | 0–80,000 |
 | `interval_miles` | 10, 25 or 50 |
+| `hos` | Optional, default `false`. When `true`, ETAs include hours-of-service breaks. |
 | origin / destination | Must be different places |
 
 **Response (abridged)**
@@ -401,12 +402,13 @@ flowchart TD
     App --> Legend
     Panel --> TripForm
     TripForm --> PlaceInput["PlaceInput ×2<br/>ARIA combobox"]
+    TripForm --> DepartureField["DepartureField<br/>react-day-picker + time list"]
     TripForm --> Segmented
     Panel --> Recommendation
     Panel --> RouteCard["RouteCard ×3 (memo)"]
     RouteCard --> RiskStrip
     RouteCard --> CheckpointList
-    lib["lib/: api · format · track · url · risk · draft"] -.-> App
+    lib["lib/: api · format · track · url · risk · draft · departure"] -.-> App
     style_["map/style.ts<br/>expressions · GeoJSON builders"] -.-> MapView
 ```
 
@@ -489,7 +491,7 @@ Everything is set through environment variables; see `backend/config/settings.py
 
 ## 11. Testing and CI
 
-**Backend: 138 tests** (`pytest`, `pytest-django`; about 99% line coverage of `trips/`, measured with `pytest --cov=trips`)
+**Backend: 139 tests** (`pytest`, `pytest-django`; about 99% line coverage of `trips/`, measured with `pytest --cov=trips`)
 
 | File | What it pins down |
 |---|---|
@@ -503,18 +505,20 @@ Everything is set through environment variables; see `backend/config/settings.py
 | `test_geocoding.py` | Place labels (house numbers, no repeated city); skipping nameless results; case-insensitive caching keyed on the limit |
 | `test_http.py` | Network failure, rate limit (429), non-JSON and error bodies becoming `ProviderError`s with the provider's own message; the retry policy |
 | `test_geometry.py` | Haversine and polyline decoding against reference values; interpolation and slicing; simplification; overlap and backtracking; destination-point round trip |
-| `test_api.py` | Health; validated input reaching the planner; validation errors; provider errors mapped to 502/503 and no route to 422 on every endpoint; geocode results; heatmap coordinates converted from `[lon, lat]` |
+| `test_api.py` | Health; validated input reaching the planner, with HOS off unless requested; validation errors; provider errors mapped to 502/503 and no route to 422 on every endpoint; geocode results; heatmap coordinates converted from `[lon, lat]` |
 
-**Frontend: 114 tests** (`vitest`; component tests use React Testing Library in jsdom)
+**Frontend: 135 tests** (`vitest`; component tests use React Testing Library in jsdom)
 
 | File | What it pins down |
 |---|---|
 | `track.test.ts` | Truck position before departure, while driving, during a stop, after arrival |
-| `url.test.ts` | Deep links: a round trip, and rejecting incomplete or invalid links |
+| `url.test.ts` | Deep links: a round trip, HOS on only when the link asks for it, and rejecting incomplete or invalid links |
 | `style.test.ts` | Heatmap weight blending neighbouring hours and clamping; band edges on the colour-ramp stops; the GeoJSON built for the heatmap, routes, checkpoints and stops; heat radius scaling |
 | `api.test.ts` | Request URLs and bodies; API errors, DRF field errors flattened to `origin.lat`-style keys, non-JSON bodies and network failures; aborts passed through |
+| `departure.test.ts` | Departure slots: rounding now up to the next 15 minutes, the 10-day limit, today's and the last day's slots, keeping the clock time when the day changes |
 | `format.test.ts`, `risk.test.ts` | Duration, mile and date formatting; weather codes; risk levels and the heat-layer scales |
 | `TripForm.test.tsx` | The submitted request (UTC departure); blocking and focusing an invalid field; the load limit; load-rule chips, including "over" being strict; slider sync; swap; API field errors; the busy button |
+| `DepartureField.test.tsx` | Only today to 10 days ahead offered; today's times start at the next slot; picking a time or a day; a passed time moved up; Leave now; Escape, outside click and focus return; arrow keys in the time list |
 | `PlaceInput.test.tsx` | Search after two characters and debounced; picking with the keyboard or mouse; Escape; no results; a search failure; clearing on edit; adopting outside values |
 | `Timeline.test.tsx` | Every slider key and its clamping; dragging; play, layer and heatmap toggles; forecast offset, truck status and legend |
 | `RouteCard.test.tsx` | Card label, rank, figures and miles per level; the checkpoint list, HOS stop placement and the selected row |

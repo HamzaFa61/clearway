@@ -2,14 +2,14 @@
 
 This walks through one trip from start to finish: planning it, reading the recommendation, checking individual checkpoints, and scrubbing the forecast heatmap. Each screenshot has numbered callouts, and the list under it explains each number.
 
-The trip is **Minneapolis, MN → Billings, MT**, leaving Saturday 12 December 2026 at 4:00 PM with a 42,000 lb load, checkpoints every 25 miles, and hours-of-service breaks on. The weather is live from Open-Meteo, so the same trip will show different numbers on another day.
+The trip is **Minneapolis, MN → Billings, MT**, leaving Saturday 12 December 2026 at 4:00 PM with a 42,000 lb load, checkpoints every 25 miles, and hours-of-service breaks turned on (they are off by default). The weather is live from Open-Meteo, so the same trip will show different numbers on another day.
 
 The app shows times in the viewer's time zone; these screenshots were taken in GMT+5.
 
 **Contents**
 
 1. [The planner](#1-the-planner)
-2. [Choosing places](#2-choosing-places)
+2. [Choosing places and a departure time](#2-choosing-places-and-a-departure-time)
 3. [Load weight and the load rules](#3-load-weight-and-the-load-rules)
 4. [Planning](#4-planning)
 5. [The results](#5-the-results)
@@ -31,20 +31,26 @@ On first load, the planner panel sits on the left and the map fills the rest of 
 
 1. **Origin and destination.** Type-ahead place search (see [section 2](#2-choosing-places)).
 2. **Swap.** Exchanges origin and destination.
-3. **Departure and load.** The departure uses the browser's local time and is sent to the API in UTC. It must be no more than 1 hour in the past and no more than 10 days ahead, so the whole trip fits inside the forecast. The load is in pounds, from 0 to 80,000.
+3. **Departure and load.** The departure opens a calendar and a list of times (see [section 2](#2-choosing-places-and-a-departure-time)). It uses the browser's time zone and is sent to the API in UTC. The load is in pounds, from 0 to 80,000.
 4. **Load slider and load-rule chips.** The slider moves in 1,000 lb steps and stays in sync with the number field. The chips show which of the brief's load rules apply to this load (see [section 3](#3-load-weight-and-the-load-rules)).
 5. **Checkpoint interval.** Sample the weather every 10, 25 or 50 miles.
-6. **Hours-of-service breaks.** When on, ETAs include a 30-minute break after 8 hours of driving and a 10-hour rest after each 11-hour shift.
+6. **Hours-of-service breaks.** Off by default, so ETAs are driving time only, as the brief describes. When on, ETAs include a 30-minute break after 8 hours of driving and a 10-hour rest after each 11-hour shift.
 7. **Plan safest route.** Submits the trip.
 8. **How it works.** A three-line summary of the method, shown until a trip is planned.
 9. **Route risk legend.** The five risk colours used on route lines, checkpoints and badges.
 10. **Forecast timeline.** Controls the heatmap. It is idle until a trip is planned.
 
-## 2. Choosing places
+## 2. Choosing places and a departure time
 
 ![Place search suggestions](walkthrough/02-place-search.png)
 
 1. **Suggestions.** Search starts after a short pause in typing and lists matching places from Photon (OpenStreetMap data). Up and Down move through the list, Enter picks a place, and Escape closes the list. The API caches results for 24 hours.
+
+![Departure picker](walkthrough/02b-departure.png)
+
+1. **Calendar.** Only today and the next 10 days can be picked, so the whole trip fits inside the forecast. Picking another day keeps the chosen time.
+2. **Times.** 15-minute steps. Today's list starts at the next step from now, so a past time can't be chosen. Picking a time closes the picker.
+3. **Time zone and shortcuts.** Times are in the browser's time zone. **Leave now** picks the next step; **Done** closes the picker.
 
 ## 3. Load weight and the load rules
 
@@ -161,7 +167,7 @@ The browser checks the form before sending it, and the API checks it again. Any 
 
 ![A departure in the past](walkthrough/11-validation.png)
 
-1. **Field error.** Here the API rejected a departure in January 2026 ("Departure is in the past.") and the message appears under the departure field.
+1. **Field error.** The picker never offers a past time, but the API checks again. Here the computer's clock was set to 5 January 2026, so the picker offered 8:00 AM that day; the API, using the real date, rejected it ("Departure is in the past.") and the message appears under the departure field. The same happens if the page is left open past the chosen time. (An old shared link with a past departure is instead moved to the next hour.)
 2. **Error panel.** The same problem with a **Try again** button. When a provider is down, the panel explains which one:
    - a routing or weather provider failure returns HTTP 502;
    - a provider's rate limit returns HTTP 503;
@@ -182,6 +188,7 @@ Every planned trip updates the address bar. That URL is a shareable link that op
 
 - **Keyboard support.** Every control works from the keyboard.
 - **Place search.** It is an ARIA combobox: Up and Down move through suggestions, Enter picks one, Escape closes the list.
+- **Departure picker.** A dialog. Arrow keys move through the calendar's days; in the time list, Up and Down move between times and Home and End jump to the first and last. Escape closes it and returns focus to the field.
 - **Hour slider.**
 
   | Keys | Effect |

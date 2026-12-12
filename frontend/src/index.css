@@ -249,8 +249,201 @@ button {
 .input::placeholder {
   color: var(--text-faint);
 }
-input[type='datetime-local'].input {
-  color-scheme: dark;
+
+/* Departure picker (react-day-picker + a time list). The popover spans both columns of
+   the departure/load row, so the row is its positioning anchor. */
+.row-2 {
+  position: relative;
+}
+.date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.date-trigger__icon {
+  flex: none;
+  color: var(--text-muted);
+}
+.date-trigger__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.date-trigger[aria-expanded='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.date-popover {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top left;
+  scroll-margin: 12px 0;
+}
+.date-popover__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+.date-popover .rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--primary-soft);
+  --rdp-day-height: 36px;
+  --rdp-day-width: 36px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-border-radius: var(--radius-sm);
+  --rdp-selected-border: 2px solid var(--primary);
+  --rdp-today-color: var(--accent);
+  --rdp-nav-height: 34px;
+  --rdp-nav_button-height: 32px;
+  --rdp-nav_button-width: 32px;
+  --rdp-disabled-opacity: 0.28;
+  --rdp-outside-opacity: 0.4;
+  font-size: 13px;
+}
+.date-popover .rdp-caption_label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.date-popover .rdp-weekday {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+.date-popover .rdp-day_button {
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur);
+}
+.date-popover .rdp-day_button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.date-popover .rdp-selected {
+  font-size: inherit;
+  font-weight: 600;
+}
+.date-popover .rdp-selected .rdp-day_button,
+.date-popover .rdp-selected .rdp-day_button:hover {
+  background: var(--primary);
+  color: #fff;
+}
+.date-popover .rdp-chevron {
+  fill: var(--text-muted);
+}
+.date-popover .rdp-button_previous,
+.date-popover .rdp-button_next {
+  border-radius: var(--radius-sm);
+}
+.date-popover .rdp-button_previous:hover:not(:disabled),
+.date-popover .rdp-button_next:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.date-popover :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.time-list-wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+.time-list__label {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.time-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 252px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.time-slot {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--dur);
+}
+.time-slot:hover {
+  background: var(--surface-2);
+}
+.time-slot[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.date-popover__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.date-popover__actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* Narrow panels: times move under the calendar as a scrolling row. */
+@media (max-width: 420px) {
+  .date-popover__body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .time-list-wrap {
+    width: 100%;
+  }
+  .time-list__label {
+    height: auto;
+  }
+  .time-list {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+  .time-slot {
+    height: 40px;
+  }
 }
 
 .input-wrap {
@@ -354,7 +547,8 @@ input[type='datetime-local'].input {
 
 .row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Departure gets the wider column so the whole date and time fit. */
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 10px;
 }
 
