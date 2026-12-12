@@ -33,6 +33,6 @@ export function tripFromQuery(search: string): TripRequest | null {
     departure: p.get('dep')!,
     load_lbs: num('load'),
     interval_miles: interval as 10 | 25 | 50,
-    hos: p.get('hos') !== '0',
+    hos: p.get('hos') === '1',
   }
 }

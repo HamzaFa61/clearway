@@ -16,5 +16,5 @@ export const DEFAULT_DRAFT: TripDraft = {
   departureLocal: toLocalInput(nextHour()),
   loadLbs: 42_000,
   interval: 25,
-  hos: true,
+  hos: false,
 }

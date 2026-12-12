@@ -16,6 +16,11 @@ describe('trip links', () => {
     expect(tripFromQuery(tripToQuery(trip))).toEqual(trip)
   })
 
+  it('keeps HOS on only when the link asks for it', () => {
+    expect(tripFromQuery(tripToQuery({ ...trip, hos: true }))!.hos).toBe(true)
+    expect(tripFromQuery(tripToQuery(trip).replace('&hos=0', ''))!.hos).toBe(false)
+  })
+
   it('rejects incomplete or invalid links', () => {
     expect(tripFromQuery('?o=Chicago')).toBeNull()
     expect(tripFromQuery(tripToQuery({ ...trip, interval_miles: 25 }).replace('int=25', 'int=15'))).toBeNull()

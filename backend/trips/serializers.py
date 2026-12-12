@@ -21,7 +21,8 @@ class PlanRequestSerializer(serializers.Serializer):
     departure = serializers.DateTimeField()
     load_lbs = serializers.FloatField(min_value=0, max_value=MAX_LOAD_LBS)
     interval_miles = serializers.ChoiceField(choices=[10, 25, 50])
-    hos = serializers.BooleanField(default=True)
+    # Off unless asked for: the brief's ETAs are driving time only; HOS breaks are an opt-in.
+    hos = serializers.BooleanField(default=False)
 
     def validate_departure(self, value: datetime) -> datetime:
         if value.tzinfo is None:

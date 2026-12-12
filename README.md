@@ -82,7 +82,7 @@ All decision logic is pure Python under [`backend/trips/services/`](backend/trip
 
 - Checkpoints sit at mile 0, N, 2N, … and the destination, where N is 10, 25 or 50. A tail shorter than 20% of N merges into the destination checkpoint.
 - Drive time at each checkpoint is interpolated from per-segment router timings, not a constant speed.
-- **Hours of service** (on by default) converts drive time to clock time: a 30-minute break after 8 h of driving, and a 10-hour rest after each 11-hour shift. The 14-hour window and weekly limits are not modelled. Stops are listed in the checkpoint list and shown on the map.
+- **Hours of service** (off by default, so ETAs are driving time as the brief describes; one toggle turns it on) converts drive time to clock time: a 30-minute break after 8 h of driving, and a 10-hour rest after each 11-hour shift. The 14-hour window and weekly limits are not modelled. Stops are listed in the checkpoint list and shown on the map.
 
 ### Weather at the ETA
 

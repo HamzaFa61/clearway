@@ -39,8 +39,20 @@ def test_plan_passes_validated_input_to_planner(client, monkeypatch):
     resp = client.post("/api/plan", body(), format="json")
     assert resp.status_code == 200
     assert seen["inp"].interval_miles == 25
-    assert seen["inp"].hos_enabled is True
+    assert seen["inp"].hos_enabled is False  # HOS breaks are opt-in
     assert seen["inp"].origin == (41.88, -87.63)
+
+
+def test_plan_passes_hos_through_when_requested(client, monkeypatch):
+    seen = {}
+
+    def fake_plan(inp):
+        seen["inp"] = inp
+        return {"routes": []}
+
+    monkeypatch.setattr(views, "plan_trip", fake_plan)
+    assert client.post("/api/plan", body(hos=True), format="json").status_code == 200
+    assert seen["inp"].hos_enabled is True
 
 
 @pytest.mark.parametrize(

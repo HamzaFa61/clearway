@@ -33,7 +33,7 @@ class PlanInput:
     departure: datetime  # timezone-aware
     load_lbs: float
     interval_miles: int
-    hos_enabled: bool = True
+    hos_enabled: bool = False
 
 
 @dataclass(frozen=True)
