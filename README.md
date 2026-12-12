@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every push.
 
 ### Single-container deploy
 
-The root `Dockerfile` builds the UI with Bun and serves it from Django/WhiteNoise next to the API, so it runs on any one-service host (Render, Fly.io, Railway). Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`. The host's `PORT` is respected.
+The root `Dockerfile` builds the UI with Bun and serves it from Django/WhiteNoise next to the API, so it runs on any one-service host (Render, Fly.io, Railway). Set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` (on Render only the secret is needed: the app adds Render's `RENDER_EXTERNAL_HOSTNAME` itself). The host's `PORT` is respected, and `/api/health` is the health check.
 
 ---
 
