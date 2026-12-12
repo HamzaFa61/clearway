@@ -1,4 +1,5 @@
 import * as maplibregl from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { FeatureCollection } from 'geojson'
 import type { GeoJSONSource, Map as MLMap, PaddingOptions } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -36,6 +37,9 @@ interface Props {
   baseTimeMs: number
   padding: PaddingOptions
 }
+
+// Bundle MapLibre's web worker explicitly so it resolves in both dev and production builds.
+maplibregl.setWorkerUrl(maplibreWorkerUrl)
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
