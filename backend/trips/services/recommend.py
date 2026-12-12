@@ -7,8 +7,10 @@ Ranking, per the brief ("prefer, in order"):
     3. Lowest average risk      (distance-weighted mean of level scores 0–4)
     4. Shortest travel time     (clock time including required breaks)
 
-Miles are compared at whole-mile resolution and average risk within AVG_RISK_TOLERANCE, so
-that sampling noise (e.g. 0.3 mi of difference) cannot outrank a real time saving.
+Miles are compared at whole-mile resolution. Among routes with the same miles, every route
+within AVG_RISK_TOLERANCE of the safest one counts as equally safe, so sampling noise in the
+average cannot outrank a real time saving. The tolerance is measured from the safest route,
+not between pairs, which keeps the ranking a proper sort: it never depends on input order.
 """
 
 from __future__ import annotations
@@ -44,42 +46,41 @@ def weighted_summary(segments: Sequence[tuple[float, RiskLevel]]) -> tuple[dict,
     return miles, avg
 
 
-def _criteria(s: RouteRiskSummary) -> list[tuple[str, float, float]]:
-    """(criterion, comparable value, raw value) in priority order."""
+CRITERIA = ("no_travel_miles", "severe_miles", "high_miles", "avg_risk", "elapsed_s")
+RankKey = tuple[int, int, int, int, float]
+
+
+def _miles_key(s: RouteRiskSummary) -> tuple[int, int, int]:
     m = s.miles_by_level
-    return [
-        ("no_travel_miles", round(m[RiskLevel.NO_TRAVEL]), m[RiskLevel.NO_TRAVEL]),
-        ("severe_miles", round(m[RiskLevel.SEVERE]), m[RiskLevel.SEVERE]),
-        ("high_miles", round(m[RiskLevel.HIGH]), m[RiskLevel.HIGH]),
-        ("avg_risk", s.avg_risk, s.avg_risk),
-        ("elapsed_s", s.elapsed_s, s.elapsed_s),
-    ]
+    return round(m[RiskLevel.NO_TRAVEL]), round(m[RiskLevel.SEVERE]), round(m[RiskLevel.HIGH])
 
 
-def compare(a: RouteRiskSummary, b: RouteRiskSummary) -> tuple[int, str | None]:
-    """-1 if a is preferred, 1 if b is, 0 if tied. Also returns the deciding criterion."""
-    for (name, va, _), (_, vb, _) in zip(_criteria(a), _criteria(b), strict=True):
-        if name == "avg_risk":
-            if abs(va - vb) <= AVG_RISK_TOLERANCE:
-                continue
-        elif va == vb:
-            continue
-        return (-1 if va < vb else 1), name
-    return 0, None
+def _rank_keys(summaries: Sequence[RouteRiskSummary]) -> list[RankKey]:
+    """Sort key per route, in input order: (miles..., risk band, travel time).
+
+    Within each group of routes with the same miles, band 0 holds every route within
+    AVG_RISK_TOLERANCE of the group's safest; band 1 repeats that for the routes left over,
+    and so on.
+    """
+    bands: list[int] = [0] * len(summaries)
+    groups: dict[tuple[int, int, int], list[int]] = {}
+    for i, s in enumerate(summaries):
+        groups.setdefault(_miles_key(s), []).append(i)
+    for members in groups.values():
+        members.sort(key=lambda i: summaries[i].avg_risk)
+        band, floor = 0, summaries[members[0]].avg_risk
+        for i in members:
+            if summaries[i].avg_risk > floor + AVG_RISK_TOLERANCE:
+                band, floor = band + 1, summaries[i].avg_risk
+            bands[i] = band
+    return [(*_miles_key(s), bands[i], s.elapsed_s) for i, s in enumerate(summaries)]
 
 
 def rank(summaries: Sequence[RouteRiskSummary]) -> list[RouteRiskSummary]:
-    """Stable ranking using `compare` (insertion sort: n ≤ 3, and the comparison is not a
-    strict weak ordering because of the average-risk tolerance)."""
-    ordered: list[RouteRiskSummary] = []
-    for s in summaries:
-        pos = len(ordered)
-        for i, other in enumerate(ordered):
-            if compare(s, other)[0] < 0:
-                pos = i
-                break
-        ordered.insert(pos, s)
-    return ordered
+    """Routes best first. Exact ties keep their input order."""
+    keys = _rank_keys(summaries)
+    order = sorted(range(len(summaries)), key=lambda i: keys[i])
+    return [summaries[i] for i in order]
 
 
 def _fmt_duration(seconds: float) -> str:
@@ -88,9 +89,23 @@ def _fmt_duration(seconds: float) -> str:
     return f"{h}h {m:02d}m" if h else f"{m} min"
 
 
-def explain(best: RouteRiskSummary, other: RouteRiskSummary) -> str:
-    """One sentence on why `best` beats `other`, naming the deciding criterion."""
-    _, criterion = compare(best, other)
+def explain(
+    best: RouteRiskSummary, other: RouteRiskSummary, field: Sequence[RouteRiskSummary]
+) -> str:
+    """One sentence on why `best` beats `other`, naming the deciding criterion.
+
+    `field` is every route that was ranked, because a route's risk band depends on the
+    safest route in its group, not just on the two being compared.
+    """
+    keys = _rank_keys(field)
+    position = {id(s): i for i, s in enumerate(field)}
+    key_best, key_other = keys[position[id(best)]], keys[position[id(other)]]
+    if key_best > key_other:
+        raise ValueError(f"{best.name} does not rank above {other.name}")
+    criterion = next(
+        (name for name, a, b in zip(CRITERIA, key_best, key_other, strict=True) if a != b),
+        None,
+    )
     mb, mo = best.miles_by_level, other.miles_by_level
     if criterion == "no_travel_miles":
         return (

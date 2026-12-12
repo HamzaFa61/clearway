@@ -178,7 +178,7 @@ backend/
     │   ├── planner.py      orchestrates a plan
     │   ├── heatmap.py      corridor grid + 49 hourly frames
     │   └── geocoding.py    Photon search
-    └── tests/              139 tests (pytest-django)
+    └── tests/              144 tests (pytest-django)
 ```
 
 ```mermaid
@@ -278,11 +278,12 @@ ownership:   [0, 12.5) [12.5, 37.5) [37.5, 62.5) [62.5, 82) [82, 89]
 
 ```mermaid
 flowchart LR
-    nt["1. No-Travel miles<br/>(whole miles)"] --> sev["2. Severe miles<br/>(whole miles)"] --> high["3. High miles<br/>(whole miles)"] --> avg["4. Average risk<br/>(within 0.05 = tie)"] --> time["5. Travel time<br/>(incl. HOS stops)"]
+    nt["1. No-Travel miles<br/>(whole miles)"] --> sev["2. Severe miles<br/>(whole miles)"] --> high["3. High miles<br/>(whole miles)"] --> avg["4. Average risk<br/>(within 0.05 of safest = tie)"] --> time["5. Travel time<br/>(incl. HOS stops)"]
 ```
 
 - **No-Travel miles first.** This criterion is added to the brief. Without it, a route crossing No-Travel conditions could beat a route with a few Severe miles.
-- **Tie tolerances.** Miles are compared to the nearest whole mile, and average risk within 0.05. Without these, a fraction of a mile of extra Moderate exposure from sampling noise would outweigh hours of travel time.
+- **Tie tolerances.** Miles are compared to the nearest whole mile. Among routes with the same miles, every route within 0.05 average risk of the safest counts as equally safe, and travel time decides between them; the routes left over are banded the same way. Without these, a fraction of a mile of extra Moderate exposure from sampling noise would outweigh hours of travel time.
+- **A real sort, not pairwise ties.** An earlier version treated any two routes within 0.05 of each other as tied. That is not transitive (A ties B, B ties C, but A beats C), so the winner could depend on the order the routing engine returned the routes. `recommend.rank` now builds one sort key per route (miles, risk band, travel time), and `explain` derives its sentence from the same keys, so a reason can never claim the wrong direction.
 - **Reasons.** For each losing route, `recommend.explain` names the first criterion that separated it from the winner, with both values, for example:
   - "0 Severe miles vs 42 on Route A."
   - "Comparable weather risk to Route C and 48 min faster."
@@ -491,13 +492,13 @@ Everything is set through environment variables; see `backend/config/settings.py
 
 ## 11. Testing and CI
 
-**Backend: 139 tests** (`pytest`, `pytest-django`; about 99% line coverage of `trips/`, measured with `pytest --cov=trips`)
+**Backend: 144 tests** (`pytest`, `pytest-django`; about 99% line coverage of `trips/`, measured with `pytest --cov=trips`)
 
 | File | What it pins down |
 |---|---|
 | `test_risk.py` | Every band edge for wind, rain and snow; both load rules, including "over" being strict; the worst factor winning and every tied factor being named; and `floor(risk_index) == level` across a dense input grid |
 | `test_hos.py` | Elapsed time for trips of various lengths, elapsed time never decreasing, break and rest placement, no stop at the destination, HOS off |
-| `test_recommend.py` | Owned-mile summaries; each ranking criterion deciding in turn; No Travel worse than any amount of Severe; sub-mile differences not overriding time; the reason sentence for every criterion, including time savings and a full tie |
+| `test_recommend.py` | Owned-mile summaries; each ranking criterion deciding in turn; No Travel worse than any amount of Severe; sub-mile differences not overriding time; the reason sentence for every criterion, including time savings and a full tie; the same ranking for every input order (the live case that exposed the old pairwise tolerance); the tolerance measured from the safest route within each miles group; `explain` refusing to describe a worse route as better |
 | `test_planner.py` | Checkpoint spacing and the short-tail merge; owned miles covering the route exactly; ETAs following segment speeds and HOS; a full plan (providers mocked) recommending a safer route over a faster one |
 | `test_weather.py` | Wind interpolation; the precipitation bucket for the hour being driven through; clamping outside the window; deduplicating snapped points and caching; rejecting trips beyond the forecast horizon |
 | `test_routing.py` | Valhalla parsing (a polyline encoder builds the fixtures), the gross truck weight it is sent, and splitting via requests into legs; OSRM parsing, the 65 mph cap, the time fallback without annotations and road naming; joining legs; distinct "via" labels; filling to three routes with detours, rejecting slow detours, and the warning when fewer than three exist; the OSRM fallback and its warning; the no-route error |
@@ -542,7 +543,7 @@ The tests never call the real providers: provider responses are hand-built fixtu
 | All rules computed on the server; UI only renders | Compute risk in the browser | One source of truth that is tested in Python; the UI can't drift from the rules. |
 | Sustained wind is classified; gusts are shown only | Classify gusts | Gusts run well above sustained wind (27 mph sustained with 39.5 mph gusts at the checkpoint in [§6](#6-api-reference)). Applying the brief's thresholds to gusts would turn ordinary days Moderate or High. Changing this is one constant in `risk.py`. |
 | No-Travel miles ranked above Severe | The brief's order exactly | The brief doesn't mention No Travel in the ranking; ranking it first is the only safe reading. |
-| Tie tolerances in the ranking | Exact comparison | Stops sampling noise from overriding real time differences. |
+| Tie tolerances in the ranking, measured from the safest route | Exact comparison, or pairwise tolerance | Stops sampling noise from overriding real time differences, while keeping the ranking independent of input order. |
 | Owned-mile ownership by midpoints | Count checkpoints, or the interval × count | Miles sum exactly to the route length, and the trailing short segment is weighted correctly. |
 | Detours through sideways via points | Show only what the router returns | Public routers rarely return 3 alternatives; the brief needs 3. The acceptance checks keep the detours realistic. |
 | OSRM for *all* routes when falling back | Mix providers | Mixing truck and car time models would make the travel-time comparison unfair. |

@@ -256,7 +256,7 @@ def plan_trip(inp: PlanInput) -> dict:
         "recommendation": {
             "route_id": best.route_id,
             "ranking": [s.route_id for s in ranking],
-            "reasons": [explain(best, other) for other in ranking[1:]],
+            "reasons": [explain(best, other, ranking) for other in ranking[1:]],
         },
         "warnings": warnings,
     }

@@ -1,4 +1,5 @@
-from trips.services.recommend import RouteRiskSummary, explain, rank, weighted_summary
+from trips.services.recommend import RouteRiskSummary, rank, weighted_summary
+from trips.services.recommend import explain as explain_in
 from trips.services.risk import RiskLevel
 
 L, M, H, S, N = (
@@ -13,6 +14,11 @@ L, M, H, S, N = (
 def summary(rid, *, n=0.0, s=0.0, h=0.0, m=0.0, low=500.0, hours=10.0):
     miles, avg = weighted_summary([(n, N), (s, S), (h, H), (m, M), (low, L)])
     return RouteRiskSummary(rid, f"Route {rid}", miles, avg, hours * 3600)
+
+
+def explain(best, other):
+    """Why `best` beats `other` when they are the only two routes."""
+    return explain_in(best, other, [best, other])
 
 
 def ids(routes):
@@ -95,3 +101,56 @@ def test_identical_routes_tie_and_keep_their_order():
     a, b = summary("A"), summary("B")
     assert ids([a, b]) == ["A", "B"]
     assert explain(a, b) == "Equivalent to Route B on every criterion."
+
+
+def raw(rid, avg, hours, high=0.0):
+    """A route set by its average risk directly, with no Severe miles."""
+    miles = {lvl: 0.0 for lvl in RiskLevel}
+    miles[L] = 800.0
+    miles[H] = high
+    return RouteRiskSummary(rid, f"Route {rid}", miles, avg, hours * 3600)
+
+
+# The live Minneapolis → Billings case that exposed the order-dependent ranking:
+# A beat B on time, B beat C on time, C beat A on average risk.
+LIVE = [raw("A", 0.060, 12.66), raw("B", 0.031, 13.58), raw("C", 0.000, 14.38)]
+
+
+def test_ranking_does_not_depend_on_input_order():
+    from itertools import permutations
+
+    for order in permutations(LIVE):
+        assert ids(list(order)) == ["B", "C", "A"]
+
+
+def test_routes_close_to_the_safest_compete_on_time():
+    ranking = rank(LIVE)
+    best = ranking[0]
+    reasons = {o.route_id: explain_in(best, o, ranking) for o in ranking[1:]}
+    assert reasons == {
+        "C": "Comparable weather risk to Route C and 48 min faster.",
+        "A": "Same Severe/High exposure as Route A but lower average risk (0.03 vs 0.06).",
+    }
+
+
+def test_tolerance_is_measured_from_the_safest_route():
+    # C is within 0.05 of B but not of the safest route A, so the fastest route ranks last.
+    routes = [raw("A", 0.00, 12), raw("B", 0.04, 10), raw("C", 0.08, 9)]
+    assert ids(routes) == ["B", "A", "C"]
+    # The routes left over are compared the same way among themselves.
+    assert ids([raw("A", 0.00, 12), raw("B", 0.07, 10), raw("C", 0.11, 9)]) == ["A", "C", "B"]
+
+
+def test_tolerance_only_applies_among_routes_with_the_same_miles():
+    # C has more High miles, so it ranks last and its low average risk must not set the band
+    # for A and B. Measured from A, B is within 0.05 and faster, so B wins.
+    routes = [raw("A", 0.04, 12), raw("B", 0.08, 10), raw("C", 0.00, 9, high=5)]
+    assert ids(routes) == ["B", "A", "C"]
+
+
+def test_explain_refuses_to_describe_a_worse_route_as_better():
+    import pytest
+
+    ranking = rank(LIVE)
+    with pytest.raises(ValueError):
+        explain_in(ranking[-1], ranking[0], ranking)

@@ -117,7 +117,7 @@ Thresholds come straight from the brief:
   3. High miles
   4. Average risk — distance-weighted mean of level scores 0–4
   5. Travel time — clock time including HOS stops
-- Miles are compared to the nearest whole mile, and average risk within 0.05. Sampling noise therefore can't outrank a real time saving.
+- Miles are compared to the nearest whole mile. Among routes with the same miles, any route within 0.05 average risk of the safest one counts as equally safe, so sampling noise can't outrank a real time saving. The tolerance is measured from the safest route rather than between pairs, so the result never depends on the order the routes arrive in.
 - The recommendation card explains the deciding criterion against each other route, e.g. "0 Severe miles vs 42 on Route A."
 - If even the best route crosses No-Travel conditions, a warning suggests delaying departure.
 
