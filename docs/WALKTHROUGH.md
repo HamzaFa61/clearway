@@ -2,7 +2,7 @@
 
 This walks through one trip from start to finish: planning it, reading the recommendation, checking individual checkpoints, and scrubbing the forecast heatmap. Each screenshot has numbered callouts, and the list under it explains each number.
 
-The trip is **Minneapolis, MN → Billings, MT**, leaving Saturday 12 December 2026 at 4:00 PM with a 42,000 lb load, checkpoints every 25 miles, and hours-of-service breaks turned on (they are off by default). The weather is live from Open-Meteo, so the same trip will show different numbers on another day.
+The trip is **Minneapolis, MN → Billings, MT**, leaving Sunday 20 December 2026 at 4:00 PM with a 42,000 lb load, checkpoints every 25 miles, and hours-of-service breaks turned on (they are off by default). That departure was picked because it had the most varied weather in the 10-day forecast window. The planner screenshots in sections 1–4 were taken on 12 December, so they show that day's default departure. The weather is live from Open-Meteo, so the same trip will show different numbers on another day.
 
 The app shows times in the viewer's time zone; these screenshots were taken in GMT+5.
 
@@ -100,7 +100,9 @@ The selected route is drawn bright and coloured by risk along its length. The ot
 
    Here all three routes have no High or Severe miles, so the decision came down to average risk and time:
    - Route B beat Route C on time: "Comparable weather risk to Route C and 48 min faster."
-   - Route B beat Route A on average risk: "lower average risk (0.19 vs 0.24)", even though A is 54 minutes faster.
+   - Route B beat Route A on average risk: "lower average risk (0.00 vs 0.06)", even though A is 55 minutes faster.
+
+   Routes count as equally safe when their average risk is within 0.05 of the safest route's, and then the faster one wins. That is why C (0.03) loses to B on time, while A (0.06) is outside the band and loses on risk.
 3. **Route header.** Letter, name, the main roads it uses (for example "via US 12 · I 94 West") and the Recommended tag. The other cards show their rank (#2, #3) instead.
 4. **Risk strip.** The route from mile 0 to the destination, coloured by the risk level that covers each stretch.
 5. **Key figures.**
@@ -122,14 +124,14 @@ The selected route's card lists every checkpoint.
 
 ## 8. Checkpoint detail
 
-Clicking a checkpoint in the list, or its dot on the map, opens its detail card. The map pans to the checkpoint and enlarges its dot.
+Clicking a checkpoint in the list, or its dot on the map, opens its detail card. The map pans to the checkpoint and enlarges its dot. Route B is Low the whole way on this trip, so this shot selects Route C (ranked #2) and opens its one Moderate checkpoint.
 
 ![Checkpoint detail card](walkthrough/08-checkpoint-detail.png)
 
-1. **Where and when.** Checkpoint 19 of 33, mile 450, ETA Saturday 11:43 PM, 7 h 43 m after departure.
-2. **Overall level and what caused it.** Moderate risk, driven by 27 mph wind. When a load rule raises the level, the card says so.
+1. **Where and when.** Checkpoint 24 of 35 on Route C, mile 575, ETA Monday 2:42 AM, 10 h 43 m after departure (including the 30-minute break).
+2. **Overall level and what caused it.** Moderate risk, driven by 25 mph wind. When a load rule raises the level, the card says so.
 3. **Each factor separately.**
-   - Wind 27 mph is Moderate (25–34 mph). The gust of 40 mph is shown for context but not classified.
+   - Wind 25 mph is Moderate (25–34 mph). The gust of 36 mph is shown for context but not classified.
    - Rain and snow are 0.00 in/h, so both are Low.
    - Temperature and conditions are shown for context.
 4. **Previous / Next.** Steps along the route. The map follows.
@@ -155,7 +157,7 @@ The heatmap covers everything within about 50 km of any of the three routes. It 
 8. **Legend.** The scale for the current layer. Wind is in mph, with the brief's band edges at <25, 35 and 55+. Rain and snow are in in/h.
 9. **Truck marker.** The truck's position on the selected route at the slider's hour. It stays still during HOS stops.
 
-The colours mean the same on every layer. Each layer is scaled so the brief's band edges line up with the colour ramp: yellow is always the Moderate band, orange High, red Severe, and magenta No Travel. At +9 hours the Moderate wind band (yellow) lies across Route B's path through North Dakota, the same stretch where the route's checkpoints are Moderate.
+The colours mean the same on every layer. Each layer is scaled so the brief's band edges line up with the colour ramp: yellow is always the Moderate band, orange High, red Severe, and magenta No Travel. At +9 hours a band of strong wind (yellow, with a stronger centre) lies over eastern Montana, west of the truck. Route C's Moderate checkpoint from section 8 sits on its eastern edge.
 
 ![Risk heatmap at +18 hours](walkthrough/10-heatmap-risk.png)
 
