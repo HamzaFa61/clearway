@@ -1,5 +1,6 @@
 import { ArrowsDownUp, Circle, FlagCheckered, NavigationArrow, Warning } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import type { TripDraft } from '../lib/draft'
 import { formatNumber } from '../lib/format'
 import type { TripRequest } from '../types'
@@ -36,7 +37,8 @@ export function TripForm({ draft, onDraftChange, onSubmit, loading, fieldErrors 
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    setTouched(true)
+    // Render the errors now, so the invalid field is marked before we look for it to focus.
+    flushSync(() => setTouched(true))
     if (clientInvalid || !draft.origin || !draft.destination) {
       const first = document.querySelector<HTMLElement>('.form [aria-invalid="true"]')
       first?.focus()
