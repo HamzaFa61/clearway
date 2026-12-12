@@ -53,6 +53,10 @@ CI (`.github/workflows/ci.yml`) runs all of these on every push.
 
 The root `Dockerfile` builds the UI with Bun and serves it from Django/WhiteNoise next to the API, so it runs on any one-service host (Render, Fly.io, Railway). Set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` (on Render only the secret is needed: the app adds Render's `RENDER_EXTERNAL_HOSTNAME` itself). The host's `PORT` is respected, and `/api/health` is the health check.
 
+### Vercel deploy (the hosted demo)
+
+`vercel.json` builds the UI with Bun and serves it from Vercel's CDN, and sends every `/api/*` request to `api/index.py`, which runs the same Django app as one Python function (region `fra1`, near the routing and weather providers). Dependencies come from the root `requirements.txt`, exported from `backend/poetry.lock`. The only setting is `DJANGO_SECRET_KEY`; the app adds Vercel's own hostnames to `ALLOWED_HOSTS`. Pushing to `main` redeploys.
+
 ---
 
 ## How it works

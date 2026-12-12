@@ -1,0 +1,15 @@
+# Runtime dependencies for the Vercel function (api/index.py), pinned from backend/poetry.lock.
+# Regenerate with: cd backend && poetry export --only main --without-hashes -f requirements.txt > ../requirements.txt
+asgiref==3.13.0 ; python_version >= "3.12" and python_version < "3.14"
+certifi==2026.11.20 ; python_version >= "3.12" and python_version < "3.14"
+charset-normalizer==3.5.3 ; python_version >= "3.12" and python_version < "3.14"
+django-cors-headers==4.9.0 ; python_version >= "3.12" and python_version < "3.14"
+django==5.2.20 ; python_version >= "3.12" and python_version < "3.14"
+djangorestframework==3.18.3 ; python_version >= "3.12" and python_version < "3.14"
+gunicorn==27.0.1 ; python_version >= "3.12" and python_version < "3.14"
+idna==3.22 ; python_version >= "3.12" and python_version < "3.14"
+requests==2.34.2 ; python_version >= "3.12" and python_version < "3.14"
+sqlparse==0.6.1 ; python_version >= "3.12" and python_version < "3.14"
+tzdata==2026.6 ; python_version >= "3.12" and python_version < "3.14" and sys_platform == "win32"
+urllib3==2.8.0 ; python_version >= "3.12" and python_version < "3.14"
+whitenoise==6.12.0 ; python_version >= "3.12" and python_version < "3.14"
