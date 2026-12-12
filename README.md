@@ -2,7 +2,7 @@
 
 Clearway helps a truck driver pick the safest route. Enter an origin, destination, departure time and load weight; it builds three route options, samples the forecast at each checkpoint **at the hour the truck will actually be there**, classifies risk with the brief's wind/rain/snow and load rules, and recommends a route. A corridor heatmap with a 0–48 h slider shows how the weather moves while a truck marker drives the selected route.
 
-**Live demo:** https://clearway-umber.vercel.app
+**Live demo:** https://clearway-truck-routing.vercel.app
 
 **Stack:** Django 5 + DRF (Poetry) · React 19 + TypeScript + Vite (Bun) · MapLibre GL · Motion · docker-compose
 
@@ -57,7 +57,7 @@ The root `Dockerfile` builds the UI with Bun and serves it from Django/WhiteNois
 
 ### Vercel deploy (the hosted demo)
 
-`vercel.json` builds the UI with Bun and serves it from Vercel's CDN, and sends every `/api/*` request to `api/index.py`, which runs the same Django app as one Python function (region `fra1`, near the routing and weather providers). Dependencies come from the root `requirements.txt`, exported from `backend/poetry.lock`. The only setting is `DJANGO_SECRET_KEY`; the app adds Vercel's own hostnames to `ALLOWED_HOSTS`. Pushing to `main` redeploys.
+`vercel.json` builds the UI with Bun and serves it from Vercel's CDN, and sends every `/api/*` request to `api/index.py`, which runs the same Django app as one Python function (region `fra1`, near the routing and weather providers). Dependencies come from the root `requirements.txt`, exported from `backend/poetry.lock`. Settings: `DJANGO_SECRET_KEY`, plus `DJANGO_ALLOWED_HOSTS` for any extra domain (here `clearway-truck-routing.vercel.app`); the app adds Vercel's own deployment hostnames itself. Pushing to `main` redeploys.
 
 ---
 
