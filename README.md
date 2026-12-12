@@ -2,6 +2,8 @@
 
 Clearway helps a truck driver pick the safest route. Enter an origin, destination, departure time and load weight; it builds three route options, samples the forecast at each checkpoint **at the hour the truck will actually be there**, classifies risk with the brief's wind/rain/snow and load rules, and recommends a route. A corridor heatmap with a 0–48 h slider shows how the weather moves while a truck marker drives the selected route.
 
+**Live demo:** https://clearway-umber.vercel.app
+
 **Stack:** Django 5 + DRF (Poetry) · React 19 + TypeScript + Vite (Bun) · MapLibre GL · Motion · docker-compose
 
 ![Clearway planning Chicago to Denver](docs/screenshot.png)
