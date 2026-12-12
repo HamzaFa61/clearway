@@ -6,6 +6,11 @@ Clearway helps a truck driver pick the safest route. Enter an origin, destinatio
 
 ![Clearway planning Chicago to Denver](docs/screenshot.png)
 
+**Documentation**
+
+- [App walkthrough](docs/WALKTHROUGH.md): every screen, with annotated screenshots.
+- [Architecture and technical design](docs/ARCHITECTURE.md): diagrams, request flow, algorithms, API contract, performance, testing and trade-offs.
+
 ---
 
 ## Run it
