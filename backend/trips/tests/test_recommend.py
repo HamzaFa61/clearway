@@ -1,0 +1,60 @@
+from trips.services.recommend import RouteRiskSummary, explain, rank, weighted_summary
+from trips.services.risk import RiskLevel
+
+L, M, H, S, N = (
+    RiskLevel.LOW,
+    RiskLevel.MODERATE,
+    RiskLevel.HIGH,
+    RiskLevel.SEVERE,
+    RiskLevel.NO_TRAVEL,
+)
+
+
+def summary(rid, *, n=0.0, s=0.0, h=0.0, m=0.0, low=500.0, hours=10.0):
+    miles, avg = weighted_summary([(n, N), (s, S), (h, H), (m, M), (low, L)])
+    return RouteRiskSummary(rid, f"Route {rid}", miles, avg, hours * 3600)
+
+
+def ids(routes):
+    return [r.route_id for r in rank(routes)]
+
+
+def test_weighted_summary():
+    miles, avg = weighted_summary([(10, H), (30, L)])
+    assert miles[H] == 10 and miles[L] == 30
+    assert avg == (2 * 10) / 40
+
+
+def test_fewest_severe_miles_beats_faster_route():
+    fast = summary("A", s=20, hours=8)
+    slow = summary("B", s=0, h=50, hours=12)
+    assert ids([fast, slow]) == ["B", "A"]
+
+
+def test_no_travel_is_worse_than_any_amount_of_severe():
+    assert ids([summary("A", n=5), summary("B", s=300)]) == ["B", "A"]
+
+
+def test_high_miles_break_severe_tie():
+    assert ids([summary("A", s=10, h=40), summary("B", s=10, h=5)]) == ["B", "A"]
+
+
+def test_average_risk_breaks_tie_then_time():
+    a = summary("A", m=200, hours=9)
+    b = summary("B", m=20, hours=10)
+    assert ids([a, b]) == ["B", "A"]
+    # Within tolerance on average risk → the faster route wins.
+    c = summary("C", m=21, hours=9.5)
+    assert ids([b, c]) == ["C", "B"]
+
+
+def test_sub_mile_differences_do_not_override_time():
+    a = summary("A", s=10.2, hours=9)
+    b = summary("B", s=9.9, hours=11)
+    assert ids([a, b]) == ["A", "B"]
+
+
+def test_explain_names_deciding_criterion():
+    best, other = summary("B", s=0), summary("A", s=42)
+    assert explain(best, other) == "0 Severe miles vs 42 on Route A."
+    assert "faster" in explain(summary("A", hours=9), summary("B", hours=10))

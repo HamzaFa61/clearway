@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/staticfiles/*
+!backend/staticfiles/.gitkeep
+
+# Node / Bun
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Env & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
