@@ -111,7 +111,7 @@ def explain(best: RouteRiskSummary, other: RouteRiskSummary) -> str:
         )
     if criterion == "elapsed_s":
         return (
-            f"Equal weather exposure to {other.name} and "
+            f"Comparable weather risk to {other.name} and "
             f"{_fmt_duration(other.elapsed_s - best.elapsed_s)} faster."
         )
     return f"Equivalent to {other.name} on every criterion."
